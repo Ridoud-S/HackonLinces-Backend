@@ -1,8 +1,6 @@
 // lib/models/evaluation.dart
 import 'package:hive/hive.dart';
 
-part 'evaluation.g.dart';
-
 @HiveType(typeId: 0)
 class Evaluation {
   @HiveField(0)

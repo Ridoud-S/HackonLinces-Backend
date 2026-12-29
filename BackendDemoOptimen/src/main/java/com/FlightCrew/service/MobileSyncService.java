@@ -12,9 +12,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,7 +25,7 @@ public class MobileSyncService {
     private final EvaluationRepository evaluationRepository;
     private final SyncService syncService;
 
-    private final Map<String, SyncStatusDTO> deviceStatusMap = new HashMap<>();
+    private final Map<String, SyncStatusDTO> deviceStatusMap = new ConcurrentHashMap<>();
 
     public MobileSyncService(EvaluationRepository evaluationRepository, SyncService syncService) {
         this.evaluationRepository = evaluationRepository;
@@ -88,8 +88,12 @@ public class MobileSyncService {
         return status;
     }
 
+    public void syncPendingEvaluations() {
+        syncService.syncData();
+    }
+
     private void updateDeviceStatus(String deviceId) {
-        SyncStatusDTO status = new SyncStatusDTO();
+        SyncStatusDTO status = deviceStatusMap.getOrDefault(deviceId, new SyncStatusDTO());
         status.setDeviceId(deviceId);
         status.setLastUpdated(LocalDateTime.now());
 
@@ -101,7 +105,8 @@ public class MobileSyncService {
         LocalDateTime oneHourAgo = LocalDateTime.now().minusHours(1);
 
         List<String> devicesToRemove = deviceStatusMap.entrySet().stream()
-                .filter(entry -> entry.getValue().getLastUpdated().isBefore(oneHourAgo))
+                .filter(entry -> entry.getValue().getLastUpdated() != null
+                        && entry.getValue().getLastUpdated().isBefore(oneHourAgo))
                 .map(Map.Entry::getKey)
                 .collect(Collectors.toList());
 

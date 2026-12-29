@@ -81,11 +81,11 @@ public class SyncController {
         try {
             logger.info("Iniciando sincronización manual");
 
-            // No existe syncData(), pero podríamos implementarlo o usar una alternativa
-            // Por ejemplo, sincronizar todas las evaluaciones pendientes
+            mobileSyncService.syncPendingEvaluations();
+
             Map<String, Object> response = new HashMap<>();
             response.put("status", "success");
-            response.put("message", "Funcionalidad de sincronización manual aún no implementada");
+            response.put("message", "Sincronización manual completada");
 
             return ResponseEntity.ok(response);
         } catch (Exception e) {
